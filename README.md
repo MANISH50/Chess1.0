@@ -1,1 +1,105 @@
-# Chess1.0
+# Chess 1.0
+
+A chess game for **complete beginners and experienced players**: learn step by step in Training, or jump straight into a game.
+
+**Play it here: https://manish50.github.io/Chess1.0/**
+
+The full plan is in [docs/PLAN.md](docs/PLAN.md).
+
+## Status
+
+| Part | State |
+|---|---|
+| Phase 1: board, Home screen, **Two Players** | ✅ Done |
+| Phase 2: **Play vs Robot** (Stockfish) + Guide mode + Game Review | ✅ Done |
+| Phase 3: Training — **Academy** (8 sections, 48 lessons) | ✅ Done |
+| Phase 4: Training — Master Mind | Next |
+| Phase 5: Polish, PWA, deployment | Planned |
+| Phase 6: Ads (sidebar + natural breaks, with limits) | Planned |
+| Play Online | Coming soon (not planned yet) |
+
+## Two Players mode
+- Tap a piece, then tap a target square, **or** drag the piece. Legal moves are shown as dots.
+- Optional clock (5, 10 or 15 minutes). It starts after White's first move.
+- Undo and draw offers need the other player to agree.
+- Resign, pause, flip the board (or turn it after every move), and download the game as PGN.
+- All the official rules: castling, en passant, promotion (you choose the piece), checkmate, stalemate, threefold repetition, 50-move rule, insufficient material, and running out of time.
+
+## Play vs Robot
+- 8 levels, from **Pawn** (gives pieces away) to **Grandmaster** (full Stockfish strength). The lowest levels mix in random moves so beginners can win.
+- Play as White, Black or Random. Take back a move, resign or quit.
+- **Guide mode** (off by default, can be switched on or off during the game):
+  - 💡 **Hint**: a green arrow for the best move and a plain-English reason ("Takes space in the centre", "Stops the checkmate threat"…).
+  - ⚠️ **Threat alerts**: red arrows for checkmate threats and pieces you are about to lose.
+  - **Move feedback**: every move is rated Best ★ / Good ✓ / Inaccuracy ?! / Mistake ? / Blunder ??, with the better move.
+  - 🗺 **Show me the plan**: the engine's best line for the next moves, with blue arrows.
+
+## Game Review
+After any game (robot or two players), the engine checks every move: a summary of ratings, the **key moments**
+(your mistakes, each named: missed checkmate, left a piece undefended…), and the better move with a green arrow.
+
+## Training — Academy
+8 sections that take a new player from zero to real games. Each section opens when the one before it is finished,
+and gives a badge when it is done.
+
+| # | Section | Lessons | Badge |
+|---|---|---|---|
+| 1 | Meet the Board | 4 | Board Explorer |
+| 2 | How Pieces Move | 6 | Piece Master |
+| 3 | Special Rules | 8 | Rule Keeper |
+| 4 | First Checkmates | 5 | Mate Maker |
+| 5 | Opening Principles | 5 | Opening Expert |
+| 6 | Tactics | 9 | Tactician |
+| 7 | Middlegame Strategy | 6 | Strategist |
+| 8 | Endgames | 5 | Endgame Expert |
+
+- Every lesson has three parts: **Learn** (short text and a board), **Try** (a task on the board) and **Quiz**.
+- Tasks: click the right squares, "collect the stars" with one piece in the fewest moves, find the move
+  (checkmate, a check, or a whole line where the app plays the opponent's replies), and multiple-choice questions.
+- A wrong try gets "Try again", then a hint, then a **Show me** button.
+- **Graduation**: beat the robot at Level 5 (Queen) with the Guide off.
+- Game Review links each mistake to the lesson that practises it ("Practise: The back-rank mate").
+- Progress is saved on this device only (`localStorage`). "Reset progress" on the Academy screen clears it.
+- Lessons are data, not code: `src/content/academy/s1-board.ts` … `s8-endgames.ts`.
+
+![Academy](docs/screenshot-academy.png)
+
+## Run it
+
+```bash
+npm install
+npm run dev        # open the printed localhost link
+npm test           # unit tests (Vitest)
+npm run e2e        # browser tests (Playwright), including a walk-through of all 48 lessons
+npm run verify:puzzles  # Stockfish checks that every lesson's "best move" really is best (slow, ~1 min)
+npm run build      # production build in dist/
+```
+
+## Deployment (GitHub Pages)
+Every push to `main` runs `.github/workflows/deploy.yml`: it installs, runs the unit tests, builds, and publishes `dist/`
+to https://manish50.github.io/Chess1.0/. You can also run it by hand from the **Actions** tab ("Run workflow").
+
+One-time setup: repository **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+## Project layout
+```
+src/core/    game.ts (the rules, wrapping chess.js), clock.ts
+src/board/   Board.tsx (SVG board: tap, drag, highlights), PromotionDialog.tsx, pieces.ts
+src/engine/  engine.ts (Stockfish over UCI in a Web Worker), levels.ts (8 robot levels), evaluate.ts (move ratings)
+src/guide/   guide.ts (hint reasons, threat finder, mistake themes)
+src/play/    LocalGame.tsx, RobotGame.tsx, GuidePanel.tsx, GameReview.tsx, MoveList.tsx, ConfirmDialog.tsx
+src/training/  Academy.tsx (sections and locks), LessonPlayer.tsx (Learn/Try/Quiz), rules.ts (task checks), academy.ts
+src/content/academy/  the 48 lessons, one file per section
+src/progress/  progressStore.ts (lessons done, robot wins, graduation; saved in localStorage)
+public/stockfish/  the Stockfish 19 lite engine (WASM)
+tests/unit/  rules, clock, engine, guide, lesson content and progress tests
+tests/e2e/   full games and every lesson, played in a real browser
+tests/puzzles/  Stockfish check of the lesson answers (npm run verify:puzzles)
+```
+
+## Credits
+- Rules: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause).
+- Chess engine: [Stockfish](https://stockfishchess.org/) via [Stockfish.js](https://github.com/nmrugg/stockfish.js) 19 lite (GPL-3.0, see `LICENSES/stockfish-GPL-3.0.txt`).
+  Because the published game includes this engine, Chess 1.0 itself is licensed under the **GPL-3.0** (see `LICENSE`),
+  and the app links to this source code in its footer.
+- Piece artwork: the "cburnett" set as shipped in [react-chessboard](https://github.com/Clariity/react-chessboard) (MIT, see `LICENSES/react-chessboard.txt`).
