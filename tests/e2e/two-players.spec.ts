@@ -96,3 +96,16 @@ test('clock starts after the first move and stops when paused', async ({ page })
   await page.getByRole('button', { name: 'Resume' }).click();
   await expect(page.locator('[data-clock="b"]')).toHaveClass(/running/);
 });
+
+test('Game Review finds the blunder that allowed mate', async ({ page }) => {
+  test.setTimeout(120_000);
+  await startTwoPlayers(page);
+  await tapMoves(page, ['e2e4', 'e7e5', 'f1c4', 'b8c6', 'd1h5', 'g8f6', 'h5f7']);
+  await page.getByRole('button', { name: 'Review game' }).click();
+  await expect(page.getByTestId('review-summary')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('review-summary')).toContainText('White');
+  await expect(page.getByText('Allowed a checkmate')).toBeVisible();
+  await page.getByRole('button', { name: /3\.\.\. Nf6/ }).click();
+  await expect(page.getByTestId('review-detail')).toContainText('Blunder');
+  await expect(page.locator('[data-arrow-color="green"]')).toHaveCount(1);
+});

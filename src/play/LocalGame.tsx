@@ -3,6 +3,7 @@ import { Board } from '../board/Board';
 import { ChessClock, formatTime } from '../core/clock';
 import { ChessGame, colorName, describeResult, other, type Color, type MoveInput } from '../core/game';
 import { ConfirmDialog } from './ConfirmDialog';
+import { GameReview } from './GameReview';
 import { MoveList } from './MoveList';
 
 const CLOCK_CHOICES = [
@@ -78,6 +79,7 @@ function LocalBoard({ settings, onNewGame, onExit }: { settings: Settings; onNew
   const [manualOrientation, setManualOrientation] = useState<Color>('w');
   const [ask, setAsk] = useState<Ask>(null);
   const [paused, setPaused] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
 
   const game = gameRef.current;
   const clock = clockRef.current;
@@ -140,6 +142,8 @@ function LocalBoard({ settings, onNewGame, onExit }: { settings: Settings; onNew
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  if (reviewing) return <GameReview history={game.history} userColor={null} onBack={() => setReviewing(false)} />;
 
   const turn = game.turn;
   const last = game.lastMove;
@@ -265,7 +269,10 @@ function LocalBoard({ settings, onNewGame, onExit }: { settings: Settings; onNew
           </div>
         ) : (
           <div className="actions">
-            <button type="button" className="btn primary" onClick={onNewGame}>
+            <button type="button" className="btn primary" disabled={game.history.length === 0} onClick={() => setReviewing(true)}>
+              Review game
+            </button>
+            <button type="button" className="btn" onClick={onNewGame}>
               New game
             </button>
             <button type="button" className="btn" onClick={downloadPgn}>

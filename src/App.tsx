@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { LocalGame } from './play/LocalGame';
+import { RobotGame } from './play/RobotGame';
 
-type Screen = 'home' | 'play' | 'local' | 'training';
+type Screen = 'home' | 'play' | 'local' | 'robot';
 
 interface Tile {
   title: string;
@@ -79,7 +80,7 @@ export default function App() {
                   title: 'Play vs Robot',
                   icon: '🤖',
                   text: '8 levels, with an optional Guide that helps you find good moves.',
-                  badge: 'Next update',
+                  onClick: () => setScreen('robot'),
                 },
                 {
                   title: 'Play Online',
@@ -96,6 +97,7 @@ export default function App() {
         )}
 
         {screen === 'local' && <LocalGame onExit={() => setScreen('play')} />}
+        {screen === 'robot' && <RobotGame onExit={() => setScreen('play')} />}
       </main>
     </div>
   );

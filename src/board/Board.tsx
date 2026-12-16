@@ -17,6 +17,14 @@ export interface BoardProps {
   onMove: (move: MoveInput) => void;
   lastMove?: { from: Square; to: Square } | null;
   checkSquare?: Square | null;
+  /** Arrows drawn on the board: hints (green), threats (red), plans (blue). */
+  arrows?: Arrow[];
+}
+
+export interface Arrow {
+  from: Square;
+  to: Square;
+  color: 'green' | 'red' | 'blue';
 }
 
 /** Inner markup of a piece SVG, so it can be placed inside the board's own <svg>. */
@@ -42,7 +50,7 @@ function xyToSquare(x: number, y: number, orientation: Color): Square | null {
 }
 
 export function Board(props: BoardProps) {
-  const { fen, orientation, movableColor, legalTargets, needsPromotion, onMove, lastMove, checkSquare } = props;
+  const { fen, orientation, movableColor, legalTargets, needsPromotion, onMove, lastMove, checkSquare, arrows = [] } = props;
   const svgRef = useRef<SVGSVGElement>(null);
   const [selected, setSelected] = useState<Square | null>(null);
   const [drag, setDrag] = useState<{ from: Square; x: number; y: number; moved: boolean } | null>(null);
@@ -180,6 +188,11 @@ export function Board(props: BoardProps) {
         onPointerCancel={() => setDrag(null)}
       >
         <defs>
+          {(['green', 'red', 'blue'] as const).map((c) => (
+            <marker key={c} id={`arrowhead-${c}`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" className={`arrow-${c}`} />
+            </marker>
+          ))}
           <radialGradient id="check-glow">
             <stop offset="0%" stopColor="#ff2a2a" stopOpacity="0.9" />
             <stop offset="60%" stopColor="#e00000" stopOpacity="0.45" />
@@ -202,6 +215,26 @@ export function Board(props: BoardProps) {
               data-piece={code}
               data-on={square}
               dangerouslySetInnerHTML={{ __html: PIECE_INNER[code] }}
+            />
+          );
+        })}
+        {arrows.map((a, i) => {
+          const f = squareXY(a.from, orientation);
+          const t = squareXY(a.to, orientation);
+          const [x1, y1, x2, y2] = [f.x + SIZE / 2, f.y + SIZE / 2, t.x + SIZE / 2, t.y + SIZE / 2];
+          const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+          const shorten = 28; // stop before the centre so the head sits on the square
+          return (
+            <line
+              key={`${a.from}${a.to}${i}`}
+              x1={x1}
+              y1={y1}
+              x2={x2 - ((x2 - x1) / len) * shorten}
+              y2={y2 - ((y2 - y1) / len) * shorten}
+              className={`arrow arrow-${a.color}`}
+              markerEnd={`url(#arrowhead-${a.color})`}
+              data-arrow={`${a.from}${a.to}`}
+              data-arrow-color={a.color}
             />
           );
         })}
