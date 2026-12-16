@@ -19,6 +19,15 @@ export interface BoardProps {
   checkSquare?: Square | null;
   /** Arrows drawn on the board: hints (green), threats (red), plans (blue). */
   arrows?: Arrow[];
+  /** Coloured squares and stars, used by lessons. */
+  marks?: BoardMark[];
+  /** Called when a square is clicked while no piece can be moved (lessons: "click e4"). */
+  onSquareClick?: (square: Square) => void;
+}
+
+export interface BoardMark {
+  square: Square;
+  kind: 'star' | 'good' | 'bad' | 'focus';
 }
 
 export interface Arrow {
@@ -50,7 +59,8 @@ function xyToSquare(x: number, y: number, orientation: Color): Square | null {
 }
 
 export function Board(props: BoardProps) {
-  const { fen, orientation, movableColor, legalTargets, needsPromotion, onMove, lastMove, checkSquare, arrows = [] } = props;
+  const { fen, orientation, movableColor, legalTargets, needsPromotion, onMove, lastMove, checkSquare, arrows = [], marks = [], onSquareClick } =
+    props;
   const svgRef = useRef<SVGSVGElement>(null);
   const [selected, setSelected] = useState<Square | null>(null);
   const [drag, setDrag] = useState<{ from: Square; x: number; y: number; moved: boolean } | null>(null);
@@ -58,7 +68,8 @@ export function Board(props: BoardProps) {
   // Remembers the selection from before a pointer press, so a second tap on the same piece unselects it.
   const selectedAtPress = useRef<Square | null>(null);
 
-  const board = useMemo(() => new Chess(fen).board(), [fen]);
+  // skipValidation: lessons show positions without kings, e.g. a lone rook.
+  const board = useMemo(() => new Chess(fen, { skipValidation: true }).board(), [fen]);
   const pieces = useMemo(() => {
     const list: { square: Square; code: PieceCode }[] = [];
     for (const row of board) for (const p of row) if (p) list.push({ square: p.square, code: `${p.color}${p.type.toUpperCase()}` as PieceCode });
@@ -98,10 +109,14 @@ export function Board(props: BoardProps) {
   };
 
   const handleDown = (e: ReactPointerEvent<SVGSVGElement>) => {
-    if (promotion || !movableColor) return;
+    if (promotion) return;
     const pt = toSvgPoint(e);
     const sq = xyToSquare(pt.x, pt.y, orientation);
     if (!sq) return;
+    if (!movableColor) {
+      onSquareClick?.(sq);
+      return;
+    }
     if (selected && selected !== sq && tryMove(selected, sq)) return;
     if (ownPiece(sq)) {
       selectedAtPress.current = selected;
@@ -158,6 +173,11 @@ export function Board(props: BoardProps) {
           {isLast && <rect x={col * SIZE} y={row * SIZE} width={SIZE} height={SIZE} className="hl-last" />}
           {selected === sq && <rect x={col * SIZE} y={row * SIZE} width={SIZE} height={SIZE} className="hl-selected" />}
           {checkSquare === sq && <rect x={col * SIZE} y={row * SIZE} width={SIZE} height={SIZE} fill="url(#check-glow)" />}
+          {marks
+            .filter((m) => m.square === sq && m.kind !== 'star')
+            .map((m) => (
+              <rect key={m.kind} x={col * SIZE} y={row * SIZE} width={SIZE} height={SIZE} className={`mark-${m.kind}`} data-mark={m.kind} />
+            ))}
           {col === 0 && (
             <text x={6} y={row * SIZE + 22} className={`coord ${light ? 'on-light' : 'on-dark'}`}>
               {sq[1]}
@@ -218,6 +238,16 @@ export function Board(props: BoardProps) {
             />
           );
         })}
+        {marks
+          .filter((m) => m.kind === 'star')
+          .map((m) => {
+            const { x, y } = squareXY(m.square, orientation);
+            return (
+              <text key={`star-${m.square}`} x={x + SIZE / 2} y={y + SIZE / 2 + 22} className="star" data-star={m.square}>
+                ★
+              </text>
+            );
+          })}
         {arrows.map((a, i) => {
           const f = squareXY(a.from, orientation);
           const t = squareXY(a.to, orientation);

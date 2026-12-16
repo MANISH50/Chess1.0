@@ -179,3 +179,58 @@ progress { width: 100%; accent-color: var(--accent); }
 @media (max-width: 820px) {
   .levels { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ---------- Lesson marks ---------- */
+.mark-good { fill: #2e9e3a; opacity: 0.55; pointer-events: none; }
+.mark-bad { fill: #d03030; opacity: 0.55; pointer-events: none; }
+.mark-focus { fill: #3b82f6; opacity: 0.35; pointer-events: none; }
+.star { font-size: 64px; text-anchor: middle; fill: #f0b429; stroke: #7a5200; stroke-width: 2; pointer-events: none; }
+
+/* ---- Training: Academy ---- */
+.academy { max-width: 760px; }
+.sections { list-style: none; padding: 0; margin: 1.25rem 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.section-card { background: var(--surface); border-radius: var(--radius); overflow: hidden; border: 1px solid transparent; }
+.section-card.done { border-color: var(--accent-dark); }
+.section-card.locked { opacity: 0.55; }
+.section-head { width: 100%; display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.section-head:disabled { cursor: not-allowed; }
+.section-head:hover:not(:disabled) { background: var(--surface-2); }
+.section-icon { font-size: 1.8rem; width: 2.2rem; text-align: center; }
+.section-name { flex: 1; display: flex; flex-direction: column; gap: 0.1rem; }
+.section-count { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.section-card.done .section-count { color: var(--accent); }
+.lesson-list { list-style: none; margin: 0; padding: 0 0.6rem 0.6rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.lesson-item { width: 100%; display: flex; gap: 0.75rem; align-items: center; padding: 0.55rem 0.7rem; border-radius: 8px; background: var(--surface-2); border: 1px solid transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.lesson-item:hover { border-color: var(--accent); }
+.lesson-check { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; background: var(--bg); font-weight: 700; color: var(--muted); }
+.lesson-item:has(.lesson-check[aria-label='Done']) .lesson-check { background: var(--accent); color: #10140c; }
+.graduation { max-width: none; margin-top: 1rem; }
+.graduation h2 { margin-top: 0; }
+.graduation.locked { opacity: 0.8; }
+.note { background: var(--surface-2); border-left: 4px solid #f0b429; border-radius: 8px; padding: 0.55rem 0.7rem; }
+
+/* ---- Training: lesson player ---- */
+.lesson-header { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.lesson-header h2 { margin: 0; }
+.lesson-header p { margin: 0; }
+.lesson-header > div:nth-child(2) { flex: 1 1 240px; }
+@media (max-width: 600px) {
+  .lesson-header > div:nth-child(2) { order: -1; flex-basis: 100%; }
+  .lesson-header h2 { font-size: 1.3rem; }
+}
+.phases { display: flex; gap: 0.3rem; }
+.phase { padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.phase.current { background: var(--accent); color: #10140c; }
+.lesson > progress { margin-bottom: 1rem; }
+.lesson-text { font-size: 1.05rem; line-height: 1.55; margin: 0; }
+.lesson-text-only { max-width: 620px; }
+.lesson-text-only .lesson-panel { max-width: none; }
+.lesson-right { color: #9bd16b; font-weight: 600; margin: 0; }
+.lesson-wrong { color: #ff8a8a; font-weight: 600; margin: 0; }
+.quiz-options { display: flex; flex-direction: column; gap: 0.45rem; }
+.quiz-option { text-align: left; }
+.quiz-option.right { background: var(--accent); border-color: var(--accent-dark); color: #10140c; opacity: 1; }
+.quiz-option.wrong { background: #5a2a2a; border-color: var(--danger); }
+.lesson-done { max-width: 620px; }
+.badge-earned { font-size: 1.1rem; background: var(--surface-2); border-radius: 8px; padding: 0.6rem 0.8rem; }
+.link.small { font-size: 0.85rem; color: #9bd16b; }

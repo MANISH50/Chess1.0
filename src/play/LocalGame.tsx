@@ -21,10 +21,10 @@ interface Settings {
 type Ask = 'undo' | 'draw' | 'resign' | 'leave' | null;
 
 /** Option 1 of Direct Play: two people take turns on the same device. */
-export function LocalGame({ onExit }: { onExit: () => void }) {
+export function LocalGame({ onExit, onPractise }: { onExit: () => void; onPractise?: (lessonId: string) => void }) {
   const [settings, setSettings] = useState<Settings | null>(null);
   if (!settings) return <LocalSetup onStart={setSettings} onBack={onExit} />;
-  return <LocalBoard settings={settings} onNewGame={() => setSettings(null)} onExit={onExit} />;
+  return <LocalBoard settings={settings} onNewGame={() => setSettings(null)} onExit={onExit} onPractise={onPractise} />;
 }
 
 function LocalSetup({ onStart, onBack }: { onStart: (s: Settings) => void; onBack: () => void }) {
@@ -69,7 +69,7 @@ function LocalSetup({ onStart, onBack }: { onStart: (s: Settings) => void; onBac
   );
 }
 
-function LocalBoard({ settings, onNewGame, onExit }: { settings: Settings; onNewGame: () => void; onExit: () => void }) {
+function LocalBoard({ settings, onNewGame, onExit, onPractise }: { settings: Settings; onNewGame: () => void; onExit: () => void; onPractise?: (lessonId: string) => void }) {
   const gameRef = useRef(new ChessGame());
   const clockRef = useRef(settings.minutes ? new ChessClock(settings.minutes * 60_000) : null);
   // Clock times before each move, so a take-back can give the time back too.
@@ -143,7 +143,7 @@ function LocalBoard({ settings, onNewGame, onExit }: { settings: Settings; onNew
     URL.revokeObjectURL(url);
   };
 
-  if (reviewing) return <GameReview history={game.history} userColor={null} onBack={() => setReviewing(false)} />;
+  if (reviewing) return <GameReview history={game.history} userColor={null} onBack={() => setReviewing(false)} onPractise={onPractise} />;
 
   const turn = game.turn;
   const last = game.lastMove;

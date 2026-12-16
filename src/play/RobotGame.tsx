@@ -9,6 +9,7 @@ import { ConfirmDialog } from './ConfirmDialog';
 import { GameReview } from './GameReview';
 import { GuidePanel, type Feedback } from './GuidePanel';
 import { MoveList } from './MoveList';
+import { progressStore } from '../progress/progressStore';
 
 /** How deep the Guide looks. Deep enough for good advice, quick enough to feel instant. */
 const GUIDE_DEPTH = 12;
@@ -24,16 +25,29 @@ interface Settings {
 }
 
 /** Option 2 of Direct Play: the user against the robot (Stockfish), with an optional Guide. */
-export function RobotGame({ onExit }: { onExit: () => void }) {
+export interface RobotPreset {
+  /** Index into LEVELS. */
+  level: number;
+  guide: boolean;
+  /** A short note shown on the setup screen, e.g. for the graduation game. */
+  note?: string;
+}
+
+export function RobotGame({ onExit, preset, onPractise }: {
+  onExit: () => void;
+  preset?: RobotPreset;
+  onPractise?: (lessonId: string) => void;
+}) {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [round, setRound] = useState(0);
   // Remember the last choices so "Change settings" starts from them.
-  const last = useRef({ level: 0, color: 'w' as ColorChoice, guide: false });
+  const last = useRef({ level: preset?.level ?? 0, color: 'w' as ColorChoice, guide: preset?.guide ?? false });
 
   if (!settings) {
     return (
       <RobotSetup
         initial={last.current}
+        note={preset?.note}
         onBack={onExit}
         onStart={(levelIndex, color, guide) => {
           last.current = { level: levelIndex, color, guide };
@@ -50,6 +64,7 @@ export function RobotGame({ onExit }: { onExit: () => void }) {
       onRematch={() => setRound((r) => r + 1)}
       onChangeSettings={() => setSettings(null)}
       onExit={onExit}
+      onPractise={onPractise}
     />
   );
 }
@@ -58,7 +73,9 @@ function RobotSetup({
   initial,
   onStart,
   onBack,
+  note,
 }: {
+  note?: string;
   initial: { level: number; color: ColorChoice; guide: boolean };
   onStart: (level: number, color: ColorChoice, guide: boolean) => void;
   onBack: () => void;
@@ -69,6 +86,7 @@ function RobotSetup({
   return (
     <section className="panel setup wide" aria-labelledby="robot-title">
       <h2 id="robot-title">Play vs Robot</h2>
+      {note && <p className="note" data-testid="robot-note">{note}</p>}
 
       <fieldset>
         <legend>Robot level</legend>
@@ -138,11 +156,13 @@ function RobotBoard({
   onRematch,
   onChangeSettings,
   onExit,
+  onPractise,
 }: {
   settings: Settings;
   onRematch: () => void;
   onChangeSettings: () => void;
   onExit: () => void;
+  onPractise?: (lessonId: string) => void;
 }) {
   const { level, color: me } = settings;
   const gameRef = useRef(new ChessGame());
@@ -175,6 +195,16 @@ function RobotBoard({
   const result = game.result();
   const over = result !== null;
   const myTurn = !over && game.turn === me;
+
+  // A win counts for the Academy graduation only if the Guide was never switched on in this game.
+  const guideUsed = useRef(settings.guide);
+  if (guideOn) guideUsed.current = true;
+  const recorded = useRef(false);
+  useEffect(() => {
+    if (!result || recorded.current) return;
+    recorded.current = true;
+    if (result.winner === me) progressStore.recordRobotWin(level.level, guideUsed.current);
+  }, [result, me, level]);
 
   const analyse = useCallback(
     (position: string) => {
@@ -291,7 +321,7 @@ function RobotBoard({
   };
 
   if (reviewing) {
-    return <GameReview history={game.history} userColor={me} onBack={() => setReviewing(false)} />;
+    return <GameReview history={game.history} userColor={me} onBack={() => setReviewing(false)} onPractise={onPractise} />;
   }
 
   const lastMove = game.lastMove;

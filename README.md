@@ -9,8 +9,8 @@ The full plan is in [docs/PLAN.md](docs/PLAN.md).
 |---|---|
 | Phase 1: board, Home screen, **Two Players** | ✅ Done |
 | Phase 2: **Play vs Robot** (Stockfish) + Guide mode + Game Review | ✅ Done |
-| Phase 3: Training — Academy (8 sections) | Next |
-| Phase 4: Training — Master Mind | Planned |
+| Phase 3: Training — **Academy** (8 sections, 48 lessons) | ✅ Done |
+| Phase 4: Training — Master Mind | Next |
 | Phase 5: Polish, PWA, deployment | Planned |
 | Phase 6: Ads (sidebar + natural breaks, with limits) | Planned |
 | Play Online | Coming soon (not planned yet) |
@@ -35,13 +35,40 @@ The full plan is in [docs/PLAN.md](docs/PLAN.md).
 After any game (robot or two players), the engine checks every move: a summary of ratings, the **key moments**
 (your mistakes, each named: missed checkmate, left a piece undefended…), and the better move with a green arrow.
 
+## Training — Academy
+8 sections that take a new player from zero to real games. Each section opens when the one before it is finished,
+and gives a badge when it is done.
+
+| # | Section | Lessons | Badge |
+|---|---|---|---|
+| 1 | Meet the Board | 4 | Board Explorer |
+| 2 | How Pieces Move | 6 | Piece Master |
+| 3 | Special Rules | 8 | Rule Keeper |
+| 4 | First Checkmates | 5 | Mate Maker |
+| 5 | Opening Principles | 5 | Opening Expert |
+| 6 | Tactics | 9 | Tactician |
+| 7 | Middlegame Strategy | 6 | Strategist |
+| 8 | Endgames | 5 | Endgame Expert |
+
+- Every lesson has three parts: **Learn** (short text and a board), **Try** (a task on the board) and **Quiz**.
+- Tasks: click the right squares, "collect the stars" with one piece in the fewest moves, find the move
+  (checkmate, a check, or a whole line where the app plays the opponent's replies), and multiple-choice questions.
+- A wrong try gets "Try again", then a hint, then a **Show me** button.
+- **Graduation**: beat the robot at Level 5 (Queen) with the Guide off.
+- Game Review links each mistake to the lesson that practises it ("Practise: The back-rank mate").
+- Progress is saved on this device only (`localStorage`). "Reset progress" on the Academy screen clears it.
+- Lessons are data, not code: `src/content/academy/s1-board.ts` … `s8-endgames.ts`.
+
+![Academy](docs/screenshot-academy.png)
+
 ## Run it
 
 ```bash
 npm install
 npm run dev        # open the printed localhost link
 npm test           # unit tests (Vitest)
-npm run e2e        # browser tests (Playwright)
+npm run e2e        # browser tests (Playwright), including a walk-through of all 48 lessons
+npm run verify:puzzles  # Stockfish checks that every lesson's "best move" really is best (slow, ~1 min)
 npm run build      # production build in dist/
 ```
 
@@ -52,9 +79,13 @@ src/board/   Board.tsx (SVG board: tap, drag, highlights), PromotionDialog.tsx, 
 src/engine/  engine.ts (Stockfish over UCI in a Web Worker), levels.ts (8 robot levels), evaluate.ts (move ratings)
 src/guide/   guide.ts (hint reasons, threat finder, mistake themes)
 src/play/    LocalGame.tsx, RobotGame.tsx, GuidePanel.tsx, GameReview.tsx, MoveList.tsx, ConfirmDialog.tsx
+src/training/  Academy.tsx (sections and locks), LessonPlayer.tsx (Learn/Try/Quiz), rules.ts (task checks), academy.ts
+src/content/academy/  the 48 lessons, one file per section
+src/progress/  progressStore.ts (lessons done, robot wins, graduation; saved in localStorage)
 public/stockfish/  the Stockfish 19 lite engine (WASM)
-tests/unit/  rules and clock tests
-tests/e2e/   full games played in a real browser
+tests/unit/  rules, clock, engine, guide, lesson content and progress tests
+tests/e2e/   full games and every lesson, played in a real browser
+tests/puzzles/  Stockfish check of the lesson answers (npm run verify:puzzles)
 ```
 
 ## Credits

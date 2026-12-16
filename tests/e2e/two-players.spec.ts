@@ -108,4 +108,7 @@ test('Game Review finds the blunder that allowed mate', async ({ page }) => {
   await page.getByRole('button', { name: /3\.\.\. Nf6/ }).click();
   await expect(page.getByTestId('review-detail')).toContainText('Blunder');
   await expect(page.locator('[data-arrow-color="green"]')).toHaveCount(1);
+  // The mistake links to the Academy lesson that practises it.
+  await page.getByRole('button', { name: /^Practise: / }).first().click();
+  await expect(page.getByRole('region', { name: /^Lesson: / })).toBeVisible();
 });

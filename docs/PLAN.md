@@ -104,6 +104,7 @@ All ad code sits in `src/ads/adManager.ts`. Screens never call AdSense directly;
 1. **Foundation**: Vite project, `core/game.ts`, SVG board (drag and tap to move, highlights, promotion), Home screen, Two Players mode. Tests: rules wrapper, clock.
 2. **Robot**: Stockfish worker, `engine.ts`, difficulty levels, vs Robot screen, Guide mode, Game Review. Tests: engine wrapper with a mocked worker, move-rating thresholds.
 3. **Academy**: LessonPlayer + PuzzleRunner engines, lesson JSON format, all 8 sections, progressStore, badges.
+   *Done. As built: one LessonPlayer handles puzzles too (no separate PuzzleRunner), lessons are typed TypeScript data instead of JSON (so the type-checker catches mistakes), and there are 48 lessons.*
 4. **Master Mind**: thinking-mode puzzles, visualization drills, annotated famous games, daily tip.
 5. **Polish**: sound, dark/light theme, mobile layout, installable PWA (offline use), About/credits, decision on the GPL licence, deployment.
 6. **Ads**: `adManager` with the placeholder first (Sidebar slot, pause/end/quit hooks, all rules), unit tests for every rule, then privacy policy + consent banner, and real AdSense IDs after Google approves the public site.

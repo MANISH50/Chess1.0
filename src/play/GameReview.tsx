@@ -3,6 +3,7 @@ import { Board, type Arrow } from '../board/Board';
 import { colorName, type Color, type Move } from '../core/game';
 import { getEngine, type Analysis } from '../engine/engine';
 import { analysePosition, rateMove, RATING_INFO, type MoveRating } from '../engine/evaluate';
+import { findLesson, THEME_LESSON } from '../training/academy';
 import { explainMove, mistakeTheme, parseUci, pvToSan, THEME_TEXT, type MistakeTheme } from '../guide/guide';
 
 /** Review depth: a bit lower than the Guide, so a whole game is checked in seconds. */
@@ -41,7 +42,7 @@ export function buildReview(history: Move[], analyses: Analysis[]): ReviewedMove
  * After the game: the engine checks every move, rates it, and shows the key mistakes
  * with the better move. `userColor` is null when two people played (both sides are reviewed).
  */
-export function GameReview(props: { history: Move[]; userColor: Color | null; onBack: () => void }) {
+export function GameReview(props: { history: Move[]; userColor: Color | null; onBack: () => void; onPractise?: (lessonId: string) => void }) {
   const { userColor, onBack } = props;
   // Keep the moves from the first render, so a redraw of the parent cannot restart the analysis.
   const [history] = useState(props.history);
@@ -170,6 +171,14 @@ export function GameReview(props: { history: Move[]; userColor: Color | null; on
                         {moveLabel(i)} {RATING_INFO[r.rating].symbol}
                       </button>{' '}
                       <span className="muted small">{r.theme ? THEME_TEXT[r.theme] : ''}</span>
+                      {r.theme && props.onPractise && (
+                        <>
+                          {' '}
+                          <button type="button" className="link small" onClick={() => props.onPractise!(THEME_LESSON[r.theme!])}>
+                            Practise: {findLesson(THEME_LESSON[r.theme])?.lesson.title}
+                          </button>
+                        </>
+                      )}
                     </li>
                   ))}
                 </ul>
