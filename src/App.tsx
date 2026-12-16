@@ -168,6 +168,17 @@ export default function App() {
           />
         )}
       </main>
+
+      <footer className="site-footer">
+        Chess 1.0 is free software under the{' '}
+        <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noreferrer">
+          GPL-3.0
+        </a>{' '}
+        licence. Robot powered by Stockfish.{' '}
+        <a href="https://github.com/MANISH50/Chess1.0" target="_blank" rel="noreferrer">
+          Source code
+        </a>
+      </footer>
     </div>
   );
 }

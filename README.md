@@ -1,6 +1,9 @@
 # Chess 1.0
 
 A chess game for **complete beginners and experienced players**: learn step by step in Training, or jump straight into a game.
+
+**Play it here: https://manish50.github.io/Chess1.0/**
+
 The full plan is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Status
@@ -72,6 +75,12 @@ npm run verify:puzzles  # Stockfish checks that every lesson's "best move" reall
 npm run build      # production build in dist/
 ```
 
+## Deployment (GitHub Pages)
+Every push to `main` runs `.github/workflows/deploy.yml`: it installs, runs the unit tests, builds, and publishes `dist/`
+to https://manish50.github.io/Chess1.0/. You can also run it by hand from the **Actions** tab ("Run workflow").
+
+One-time setup: repository **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
 ## Project layout
 ```
 src/core/    game.ts (the rules, wrapping chess.js), clock.ts
@@ -91,5 +100,6 @@ tests/puzzles/  Stockfish check of the lesson answers (npm run verify:puzzles)
 ## Credits
 - Rules: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause).
 - Chess engine: [Stockfish](https://stockfishchess.org/) via [Stockfish.js](https://github.com/nmrugg/stockfish.js) 19 lite (GPL-3.0, see `LICENSES/stockfish-GPL-3.0.txt`).
-  Because the engine is GPL, **if this game is ever published, its source code must be offered under the GPL too** (decision planned for Phase 5).
+  Because the published game includes this engine, Chess 1.0 itself is licensed under the **GPL-3.0** (see `LICENSE`),
+  and the app links to this source code in its footer.
 - Piece artwork: the "cburnett" set as shipped in [react-chessboard](https://github.com/Clariity/react-chessboard) (MIT, see `LICENSES/react-chessboard.txt`).
