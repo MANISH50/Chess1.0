@@ -1,5 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
+// These tests check the game rules on the flat board (tap targets are SVG squares). The 3D board has its own spec.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('chess1.settings.v1', JSON.stringify({ version: 1, boardStyle: '2d', effects: 'low' })));
+});
+
 const square = (page: Page, sq: string) => page.locator(`rect[data-square="${sq}"]`);
 
 async function startRobot(page: Page, opts: { guide?: boolean; color?: 'White' | 'Black' } = {}) {
