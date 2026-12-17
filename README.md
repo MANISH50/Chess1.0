@@ -18,6 +18,22 @@ The full plan is in [docs/PLAN.md](docs/PLAN.md).
 | Phase 6: Ads (sidebar + natural breaks, with limits) | Planned |
 | Play Online | Coming soon (not planned yet) |
 
+## The 3D battlefield
+Games are played on a **3D board** by default: black and white marble on a stone plinth, in a ruined battlefield at night
+(moonlight, fog, two burning braziers, torn war banners, falling ash and embers).
+- Tap a piece, then tap a square. Drag empty space to turn the view, pinch or scroll to zoom.
+- **Reset view** and **Top view** buttons; the view turns to your side when you play Black.
+- Moves are animated: pieces slide, knights jump, captured pieces sink into the board.
+- Hint, threat and plan arrows from the Guide lie flat on the board and stay visible behind pieces.
+- **Battlefield 3D / Classic 2D** is chosen on the game setup screen or under the board, and remembered on this device.
+  Devices that cannot draw 3D (no WebGL) get the classic board automatically.
+- **Effects: High / Low**: Low turns off shadows, ash and embers for slower phones (chosen automatically at first).
+- Lessons always use the flat board, so squares, stars and arrows are easy to read.
+- Everything is drawn in code with [three.js](https://threejs.org/): no 3D model or image files.
+  The 3D code loads only when a game starts (about 160 KB compressed), so menus and lessons stay fast.
+
+![3D battlefield](docs/screenshot-battlefield.jpg)
+
 ## Two Players mode
 - Tap a piece, then tap a target square, **or** drag the piece. Legal moves are shown as dots.
 - Optional clock (5, 10 or 15 minutes). It starts after White's first move.
@@ -84,7 +100,10 @@ One-time setup: repository **Settings → Pages → Build and deployment → Sou
 ## Project layout
 ```
 src/core/    game.ts (the rules, wrapping chess.js), clock.ts
-src/board/   Board.tsx (SVG board: tap, drag, highlights), PromotionDialog.tsx, pieces.ts
+src/board/   Board.tsx (SVG board: tap, drag, highlights), GameBoard.tsx (3D or 2D), PromotionDialog.tsx, pieces.ts
+src/board3d/ BattlefieldScene.ts (the 3D scene), environment.ts (the battlefield), pieces.ts (3D pieces),
+             textures.ts (marble, stone, fog, fire), layout.ts (square <-> 3D maths, move animations), Board3D.tsx
+src/settings/  settingsStore.ts (3D or 2D board, effects level; saved on this device)
 src/engine/  engine.ts (Stockfish over UCI in a Web Worker), levels.ts (8 robot levels), evaluate.ts (move ratings)
 src/guide/   guide.ts (hint reasons, threat finder, mistake themes)
 src/play/    LocalGame.tsx, RobotGame.tsx, GuidePanel.tsx, GameReview.tsx, MoveList.tsx, ConfirmDialog.tsx
@@ -102,4 +121,6 @@ tests/puzzles/  Stockfish check of the lesson answers (npm run verify:puzzles)
 - Chess engine: [Stockfish](https://stockfishchess.org/) via [Stockfish.js](https://github.com/nmrugg/stockfish.js) 19 lite (GPL-3.0, see `LICENSES/stockfish-GPL-3.0.txt`).
   Because the published game includes this engine, Chess 1.0 itself is licensed under the **GPL-3.0** (see `LICENSE`),
   and the app links to this source code in its footer.
-- Piece artwork: the "cburnett" set as shipped in [react-chessboard](https://github.com/Clariity/react-chessboard) (MIT, see `LICENSES/react-chessboard.txt`).
+- 3D graphics: [three.js](https://threejs.org/) (MIT, see `LICENSES/three-MIT.txt`).
+- Heading font: [Cinzel](https://github.com/NDISCOVER/Cinzel) by The Cinzel Project Authors, via Fontsource (SIL Open Font Licence 1.1, see `LICENSES/cinzel-OFL-1.1.txt`).
+- 2D piece artwork: the "cburnett" set as shipped in [react-chessboard](https://github.com/Clariity/react-chessboard) (MIT, see `LICENSES/react-chessboard.txt`).

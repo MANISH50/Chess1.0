@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Board } from '../board/Board';
+import { BoardStyleField, GameBoard } from '../board/GameBoard';
 import { ChessClock, formatTime } from '../core/clock';
 import { ChessGame, colorName, describeResult, other, type Color, type MoveInput } from '../core/game';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -51,6 +51,8 @@ function LocalSetup({ onStart, onBack }: { onStart: (s: Settings) => void; onBac
           ))}
         </div>
       </fieldset>
+
+      <BoardStyleField />
 
       <label className="toggle">
         <input type="checkbox" checked={autoFlip} onChange={(e) => setAutoFlip(e.target.checked)} />
@@ -223,7 +225,7 @@ function LocalBoard({ settings, onNewGame, onExit, onPractise }: { settings: Set
     <section className="game-layout" aria-label="Two player game">
       <div className="board-column">
         {clockFor(other(orientation))}
-        <Board
+        <GameBoard
           fen={game.fen}
           orientation={orientation}
           movableColor={result || paused ? null : turn}

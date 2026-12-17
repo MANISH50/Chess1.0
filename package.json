@@ -12,9 +12,11 @@
     "verify:puzzles": "vitest run --config vitest.puzzles.config.ts"
   },
   "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
     "chess.js": "^1.4.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
@@ -22,6 +24,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.3.0",
     "typescript": "^7.0.2",

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Board, type Arrow } from '../board/Board';
+import { type Arrow } from '../board/Board';
+import { BoardStyleField, GameBoard } from '../board/GameBoard';
 import { ChessGame, describeResult, type Color, type MoveInput } from '../core/game';
 import { getEngine, type Analysis, type Engine } from '../engine/engine';
 import { analysePosition, rateMove } from '../engine/evaluate';
@@ -131,6 +132,8 @@ function RobotSetup({
           ))}
         </div>
       </fieldset>
+
+      <BoardStyleField />
 
       <label className="toggle">
         <input type="checkbox" checked={guide} onChange={(e) => setGuide(e.target.checked)} />
@@ -349,7 +352,7 @@ function RobotBoard({
         <div className="player-bar">
           🤖 Robot · Level {level.level} {level.name}
         </div>
-        <Board
+        <GameBoard
           fen={fen}
           orientation={me}
           movableColor={myTurn && !engineError ? me : null}
